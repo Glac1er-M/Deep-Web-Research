@@ -9,24 +9,13 @@
     "humanize/input.go": "9d707f516a30480cd0b67072949ff6cc84fe55cdd592dfbab52ee4a252626739",
     "humanize/mouse.go": "b20a531fd333c7368def82bfee6b785f1ec21d9b67ebd3ea2a2983fcdb871f81",
     "humanize/provider.go": "d51a6aab24029057ce7929fd0e8ea2d566f1ce6f4904c2f96460e0ba835a3505",
-    "xiaohongshu/comment_feed.go": "db7281da6cc5012930629dba96561402f2c798f3459d1ea8391bac169b1d06aa",
-    "xiaohongshu/creator_session.go": "378b11735c7dfdc89035b411fa7de011ffc116720748ebcccf38b965918b8bd6",
-    "xiaohongshu/creator_stats.go": "b6b09ccf7df798dea8f47fdacf98aafa100bf43bdd093d3d714267c1c493b4ef",
     "xiaohongshu/feed_detail.go": "d6b84289b3d01ff8160e53435ce95a57190b7960a3198ceeea1e91cf552a70bc",
-    "xiaohongshu/feeds.go": "be12bfe9a363eecb80b7d30f2c94b4d50ad50ceb7797fbafd3ebd899d273d1ee",
-    "xiaohongshu/like_favorite.go": "2d50fc54e1f567598820f3aca904642a9c2ac4017eb6d890d981f9ae422e4b9c",
     "xiaohongshu/login.go": "fef57955185e9770e75a0a84bc8cab0064e56122c05d8881b342f74b49800bd8",
     "xiaohongshu/navigate.go": "812dd99794b2a75754e61a63ff11119aa725010d47635ccc57693dced49b69b3",
-    "xiaohongshu/notification.go": "2f382ef66304b8ddef823e014fedc26054ab630ef15a167692ce023398f20f69",
-    "xiaohongshu/notification_like.go": "5740c71532682765315dfb94c2287a18e00e9fc065c548263d3f492d844990ab",
-    "xiaohongshu/notification_reply.go": "4cb9fc90d08640d33d08f13ea616ebf5134a750665ceba17cf642e593f593c89",
     "xiaohongshu/page_check.go": "6f517e76bf24f7691e5d65db32ce75686a726dbb6bdf1b26b8762fa6d694a5d0",
     "xiaohongshu/page_ready.go": "108a0b639402c8690182c60e4939fe1e9bfe3782e9cd3481098a1478e05b4578",
-    "xiaohongshu/publish.go": "500517ce3dcf4c1d6667d58c6b397b16930b2dc80aaceeca4ebc79dd040a272d",
-    "xiaohongshu/publish_video.go": "c9436f154950eaf22c29b4af73a50b0c14aa1e9bee0dcccecaf3b02a0218c3db",
     "xiaohongshu/search.go": "89aebed2ca2f615a063fddf5dd673a0ad6151756b4cc0efd41f9c226a758d9b1",
     "xiaohongshu/search_ready.go": "326946702d7165522b9abb708f2c186715ed38a613c608f6ba7df7c76d44ddbb",
-    "xiaohongshu/types.go": "d18a9af9f724278806a31f4fbd69fd621c594f2406f72b4f96546b0c258ab2c4",
-    "xiaohongshu/user_profile.go": "de4579a108c84f5c2af7e8a22ea6afebad1fc9b56737454c85a4c263988eed83"
+    "xiaohongshu/types.go": "d18a9af9f724278806a31f4fbd69fd621c594f2406f72b4f96546b0c258ab2c4"
   }
 }

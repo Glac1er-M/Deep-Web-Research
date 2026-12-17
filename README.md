@@ -28,6 +28,7 @@ python -X utf8 -B deep_web_research.py "离线演示" --sources rss --rss exampl
 
 - 参考 Reach-MCP 的多平台信源目录与适配器设计，用于梳理各平台的读取路径、依赖和接入成本。[Reach-MCP 源码（调研版本）](https://github.com/xyonium/reach-mcp/tree/bb919145b3b07eb69d383c3f7926c017bddcee21)
 - 参考 last30days-skill 的 Agent Skill 与 Python 分工、多轮查询、候选去重和来源追溯，用于设计本项目的检索和报告流程。[last30days-skill 源码（调研版本）](https://github.com/mvanhorn/last30days-skill/tree/736e2ea715d52645f14542f448980166d49d5a05)
+- 小红书检索和笔记读取基于 **xpzouying 及项目贡献者**开发的 `xiaohongshu-mcp`。本仓库从附带的上游源码构建本地只读读取器。[上游仓库](https://github.com/xpzouying/xiaohongshu-mcp) · [源码归属与许可](research/xiaohongshu/UPSTREAM.md)
 
 ## 图形化检索入口
 

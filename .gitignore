@@ -38,6 +38,7 @@ htmlcov/
 # Build output, temporary files and local backups
 build/
 dist/
+*.exe
 *.egg-info/
 *.log
 *.tmp

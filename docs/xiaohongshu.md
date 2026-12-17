@@ -4,7 +4,7 @@ Deep-Web-Research 自带原 `xhs-research` 的只读适配器。它支持搜索�
 
 ## 首次使用
 
-准备 Python 3.12 或更新版本，以及安装在 `Program Files` 中的 64 位 Google Chrome。首次构建读取器还需要 Go 1.27.4 或更新版本。已有 `JobFinderXHS` 环境可以复用本机读取器和登录状态。
+准备 Python 3.12 或更新版本，以及安装在 `Program Files` 中的 64 位 Google Chrome。首次构建读取器还需要 Go 1.27.4 或更新版本。小红书读取所需的上游源码随仓库提供，Go 在本机缺少依赖模块时仍需要联网下载模块。已有 `JobFinderXHS` 环境可以复用本机读取器和登录状态。
 
 在仓库根目录的 PowerShell 中运行：
 
@@ -45,4 +45,4 @@ python -X utf8 -B -m research.xiaohongshu.reader cache "用户指定的主题"
 
 ## 来源
 
-内置实现来自 [xhs-research 的已审阅版本](https://github.com/Glac1er-M/xhs-research/tree/c0740c092117a5ddcf8f88e561f610fb72bdf774)。首次构建使用 `upstream.json` 固定的 [xiaohongshu-mcp 源码版本](https://github.com/xpzouying/xiaohongshu-mcp/tree/795641f9ef051d8514b0ded54caf5a1658ce01b2)，按文件校验 SHA-256 后编译只读入口，并将上游 Apache-2.0 许可证保存在本机运行目录。
+本项目通过 `reader.py` 调用本地 Go 读取器，读取器使用 **xpzouying 及项目贡献者**开发的 `xiaohongshu-mcp` Go 组件。构建时使用仓库内的 `research/xiaohongshu/upstream/`，按 `upstream.json` 校验文件的 SHA-256，并在安装时一并保存上游 Apache-2.0 许可证。[源码归属与许可](../research/xiaohongshu/UPSTREAM.md)

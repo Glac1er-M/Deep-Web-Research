@@ -1,0 +1,2 @@
+# Preserve the original bytes checked by research/xiaohongshu/upstream.json.
+/research/xiaohongshu/upstream/** -text
