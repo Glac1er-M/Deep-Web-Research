@@ -5,11 +5,10 @@
 /logs/
 # Keep ad hoc research files out of the repository root.
 /*.json
-!/sources.json
 **/evidence.json
 **/report.md
 **/report.html
-!/report.html
+!/web/report.html
 *.sqlite*
 *.db
 

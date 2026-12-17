@@ -1,6 +1,6 @@
 """All network access is confined to explicitly selected, fixed search endpoints."""
-from community import SITES, community, load_index
-from live_xhs import live, SearchError
+from .community import SITES, community, load_index
+from .live_xhs import live, SearchError
 from datetime import datetime, timezone
 import json
 import os
@@ -11,8 +11,7 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 import xml.etree.ElementTree as ET
 
-ROOT = Path(__file__).resolve().parent
-CATALOG = json.loads((ROOT/'sources.json').read_text('utf-8-sig'))
+CATALOG = json.loads(Path(__file__).with_name('sources.json').read_text('utf-8-sig'))
 ONLINE = {'github', 'hackernews', 'v2ex'}
 BLOCKED = ('x.com', 'twitter.com', 't.co', 'twimg.com', 'x.ai', 'xquik.com', 'trends24.in')
 

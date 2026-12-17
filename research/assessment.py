@@ -1,7 +1,7 @@
 """Assess how well reviewed evidence fits a specific claim."""
 from collections import defaultdict
 
-from relevance import folded
+from .relevance import folded
 
 
 FIELDS = {'entity':'对象','city':'城市','team':'团队或分店','role':'岗位或场景',

@@ -2,8 +2,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from assessment import assess
-from deep_web_research import audit, render
+from research.assessment import assess
+from research.cli import audit, render
 
 
 class AssessmentTests(TestCase):

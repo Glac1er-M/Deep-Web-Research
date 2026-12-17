@@ -2,8 +2,8 @@ import unittest
 from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from sources import CATALOG,collect,safe_url
-from deep_web_research import audit,review,render
+from research.sources import CATALOG,collect,safe_url
+from research.cli import audit,review,render
 
 
 def entry(text,source='github',key='1'):
@@ -13,7 +13,7 @@ def entry(text,source='github',key='1'):
 class Tests(unittest.TestCase):
     def test_selection(self):
         self.assertEqual(len(CATALOG),33)
-        with patch('sources.get') as get,patch('sources.xhs') as cache:
+        with patch('research.sources.get') as get,patch('research.sources.xhs') as cache:
             for selected in [[],['github','x'],['xiaohongshu','twitter'],['X'],['douban']]:
                 with self.assertRaises(ValueError):
                     collect('test',selected,online=True)
@@ -28,7 +28,7 @@ class Tests(unittest.TestCase):
         self.assertTrue(safe_url('https://www.v2ex.com/t/1'))
 
     def test_irrelevant(self):
-        with patch('sources.get',return_value={'hits':[dict(title='赏花攻略',objectID='1'),
+        with patch('research.sources.get',return_value={'hits':[dict(title='赏花攻略',objectID='1'),
                 dict(title='半导体',objectID='2',url='https://x.com/abc')]}) as get:
             rows,log=collect('半导体',['hackernews'],online=True)
             self.assertEqual(rows,[])

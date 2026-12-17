@@ -3,13 +3,13 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
-from sources import collect
-from deep_web_research import audit,review
+from research.sources import collect
+from research.cli import audit,review
 
 
 class CommunityTests(unittest.TestCase):
     def test_offline(self):
-        with patch('sources.get') as get, patch('live_xhs.adapter') as api:
+        with patch('research.sources.get') as get, patch('research.live_xhs.adapter') as api:
             for name in ['linuxdo','zhihu']:
                 with self.assertRaises(ValueError):
                     collect('样例主题',[name])
@@ -24,7 +24,7 @@ class CommunityTests(unittest.TestCase):
             dict(topic_id=2,post_number=3,blurb='<b>SQL</b> &amp; test')])
         zhihu=dict(data=[dict(object=dict(type='answer',id=1,question=dict(id=2,title='样例主题'),excerpt='test')),
                          dict(object=dict(type='article',id=3,title='无关'))])
-        with patch('sources.get',side_effect=[linux,zhihu]):
+        with patch('research.sources.get',side_effect=[linux,zhihu]):
             rows,log=collect('样例主题',['linuxdo','zhihu'],online=True)
         self.assertEqual(rows[0]['text'],'SQL & test')
         self.assertEqual(rows[0]['url'],'https://linux.do/t/topic/2/3')
@@ -32,7 +32,7 @@ class CommunityTests(unittest.TestCase):
         self.assertEqual(log['zhihu']['rejected'],1)
 
     def test_index(self):
-        with TemporaryDirectory() as d, patch('sources.get') as get:
+        with TemporaryDirectory() as d, patch('research.sources.get') as get:
             path=Path(d)/'idx.json'
             links=['https://linux.do/t/topic/1?foo=secret','https://linux.do/t/topic/1',
                    'https://linux.do.other.org/t/topic/1','https://x.com/t/topic/1','https://linux.do@other.org/t/topic/1']
@@ -50,7 +50,7 @@ class CommunityTests(unittest.TestCase):
                 review(audit(rows,['linuxdo']),[dict(source='linuxdo',id=rows[0]['id'],quote='test')])
             get.assert_not_called()
 
-    @patch('live_xhs.adapter')
+    @patch('research.live_xhs.adapter')
     def test_live(self,adapter):
         api=adapter.return_value
         api.check_login_status.return_value={'logged_in':True}
@@ -69,11 +69,11 @@ class CommunityTests(unittest.TestCase):
         self.assertEqual(len(rows),1)
         self.assertEqual(api.get_feed_detail.call_count,2)
 
-    @patch('live_xhs.adapter')
+    @patch('research.live_xhs.adapter')
     def test_login(self,adapter):
         api=adapter.return_value
         api.check_login_status.return_value={'logged_in':False}
-        with patch('sources.xhs') as cache:
+        with patch('research.sources.xhs') as cache:
             rows,log=collect('样例主题',['xiaohongshu'],online=True)
             self.assertEqual(log['xiaohongshu']['reason'],'login_required')
             api.search_feeds.assert_not_called()

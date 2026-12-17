@@ -15,11 +15,11 @@ description: 使用本机 Deep-Web-Research 在用户指定社区进行分轮定
 
 ## HTML 交付
 
-通过 `rounds.py --out` 或 `deep_web_research.render` 生成 HTML，以复用项目中的 `report.html`、`theme.css` 和 `theme.js`。将报告写到项目的 `reports` 目录中，使其与提示词页共用本机主题偏好。若报告需要专用表格或版式，沿用模板的页眉、字阶、颜色变量和来源链接行为，内嵌主题样式与控制脚本，并通过相对路径加载 `theme-config.js`。
+通过 `rounds.py --out` 或 `deep_web_research.render` 生成 HTML，以复用 `web/` 中的 `report.html`、`theme.css` 和 `theme.js`。将报告写到项目的 `reports` 目录中，使其与提示词页共用本机主题偏好。若报告需要专用表格或版式，沿用模板的页眉、字阶、颜色变量和来源链接行为，内嵌主题样式与控制脚本，并通过相对路径加载 `theme-config.js`。
 
 ## 结论与证据
 
-对涉及比较或推荐的关键结论，按 `assessment.py` 的字段准备 JSON，填写每条结论的范围、证据方向和待核实项，再给 `rounds.py` 传 `--assessment`。用相同名称表示相同城市、团队、职位、职级和时间，未知项留空。只有读过原文且能核对短摘录时才登记为亲历。索引摘要、招聘宣传和转述保留为背景。经过判断属于独立来源才填写 `independence`，转载应共享标记。程序按范围和证据强度生成解释。支持不足时说明需要补查什么。
+对涉及比较或推荐的关键结论，按 `research/assessment.py` 的字段准备 JSON，填写每条结论的范围、证据方向和待核实项，再给 `rounds.py` 传 `--assessment`。用相同名称表示相同城市、团队、职位、职级和时间，未知项留空。只有读过原文且能核对短摘录时才登记为亲历。索引摘要、招聘宣传和转述保留为背景。经过判断属于独立来源才填写 `independence`，转载应共享标记。程序按范围和证据强度生成解释。支持不足时说明需要补查什么。
 
 ## 文件和命令
 

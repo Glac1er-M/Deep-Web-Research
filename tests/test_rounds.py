@@ -4,10 +4,10 @@ from unittest import TestCase
 from unittest.mock import patch
 import json
 
-from deep_web_research import audit, render
-from relevance import Scope
-from rounds import merge, opened_ids
-from sources import collect
+from research.cli import audit, render
+from research.relevance import Scope
+from research.rounds import merge, opened_ids
+from research.sources import collect
 
 
 def note(number, title, text, kind='实时正文', url_number=None):
@@ -30,7 +30,7 @@ class RoundTests(TestCase):
         (self.root/name).write_text(json.dumps(doc),encoding='utf8')
         self.plan['batches'].append(dict(source='xiaohongshu',query=query,stage='discover',file=name))
 
-    @patch('live_xhs.adapter')
+    @patch('research.live_xhs.adapter')
     def test_filter_and_rank_before_opening(self, adapter):
         api=adapter.return_value
         api.check_login_status.return_value={'logged_in':True}
