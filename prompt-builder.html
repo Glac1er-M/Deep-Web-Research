@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep-Web-Research 检索任务</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+.layout{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.preview{position:sticky;top:16px;background:var(--soft);border-radius:var(--radius-panel);padding:clamp(16px,3vw,28px)}
+fieldset{border:0;padding:0;margin:0 0 26px;min-width:0}
+legend,.field-label{font-size:17px;font-weight:600;padding:0;margin:0 0 7px;display:block}
+legend + p{margin:0 0 10px}
+.help{font-size:.88rem;margin:6px 0;color:var(--muted)}
+.field{margin-bottom:26px}
+#rss-field{margin:14px 0 0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.strength{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:var(--radius);padding:11px 12px;cursor:pointer;min-height:50px}
+.card:hover{background:var(--soft)}
+.card:has(input:checked){background:var(--soft);border-color:var(--ink)}
+.card input{margin:.28em 0 0;flex:none;accent-color:var(--ink);width:16px;height:16px}
+.card strong,.card small{display:block}
+.card small{font-size:.82rem}
+.error{color:var(--error);font-weight:650;margin:6px 0}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#prompt{margin-top:14px;min-height:240px;height:min(40vh,360px);font-size:.9rem;border-radius:var(--radius-panel);padding:14px 16px}
+#feedback{min-height:1.6em;margin-top:8px}
+.summary{display:inline-block;border-radius:var(--pill);border:1px solid var(--line);background:var(--paper);padding:3px 10px;margin-top:14px;font-size:.875rem;font-weight:600}
+@media(max-width:880px){.layout{grid-template-columns:minmax(0,1fr)}.preview{position:static}}
+@media(max-width:490px){.cards,.strength{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <span class="brand">Deep-Web-Research</span>
+  </div>
+</header>
+<script src="theme-config.js"></script>
+<script src="theme.js"></script>
+<main class="page">
+<div class="page-intro">
+  <h1>创建检索任务</h1>
+  <p>选定信源、搜索强度和证据偏好，生成可以发给 Codex 的研究任务。</p>
+</div>
+<div class="layout">
+  <form id="builder">
+    <div class="field">
+      <label class="field-label" for="topic">你想调查什么？</label>
+      <textarea id="topic" rows="3" required maxlength="2000" aria-describedby="topic-hint" placeholder="例如：以下两个候选对象，哪个更适合日常使用？"></textarea>
+      <p id="topic-hint" class="help">可以写明比较对象、城市、时间范围和想回答的问题。</p>
+    </div>
+    <fieldset aria-describedby="source-hint source-error">
+      <legend>信源</legend>
+      <p id="source-hint" class="help">请选择至少一个。只搜索你勾选的信源。</p>
+      <div id="sources" class="cards"></div>
+      <p id="source-error" class="error" hidden>请选择至少一个信源。</p>
+      <div id="rss-field" class="field" hidden>
+        <label class="field-label" for="rss-path">本机 RSS 文件路径</label>
+        <input type="text" id="rss-path" maxlength="1000" placeholder="D:\feeds\local.xml" aria-describedby="rss-hint">
+        <p class="help" id="rss-hint">需要本机 UTF-8 RSS 2.0 XML 文件。网页不会读取文件。</p>
+      </div>
+    </fieldset>
+    <fieldset aria-describedby="strength-hint">
+      <legend>搜索强度</legend>
+      <p id="strength-hint" class="help">轮数是上限。每个选中信源先查一次，剩余轮次分给证据缺口。</p>
+      <div id="strengths" class="cards strength"></div>
+    </fieldset>
+    <fieldset aria-describedby="preference-hint">
+      <legend>搜索偏好</legend>
+      <p id="preference-hint" class="help">可多选。影响优先读什么、如何补查和怎么写报告。</p>
+      <div id="preferences" class="cards"></div>
+    </fieldset>
+    <div class="field">
+      <label class="field-label" for="focus">比较维度或额外要求 <small>可选</small></label>
+      <textarea id="focus" rows="2" maxlength="1200" placeholder="例如：比较服务质量、开放时段和费用，注明体验时间和分店"></textarea>
+    </div>
+    <fieldset>
+      <legend>交付格式</legend>
+      <div id="formats" class="cards"></div>
+      <p id="format-error" class="error" hidden>请选择至少一种交付格式。</p>
+    </fieldset>
+    <button type="submit">查看提示词</button>
+  </form>
+  <section class="preview" aria-labelledby="preview-title">
+    <h2 id="preview-title">给 Codex 的任务</h2>
+    <p id="handoff-hint" class="muted">复制后粘贴到已安装 deep-web-research 的 Codex 会话，再发送。表单内容会实时更新到这里。</p>
+    <p id="summary" class="summary"></p>
+    <textarea id="prompt" rows="15" readonly aria-labelledby="preview-title" aria-describedby="handoff-hint"></textarea>
+    <div class="actions">
+      <button id="copy" class="primary" type="button" disabled>复制提示词</button>
+      <button id="download" type="button" disabled>下载 .md</button>
+    </div>
+    <p id="feedback" class="help" role="status"></p>
+  </section>
+</div>
+</main>
+<script>
+const sources = [
+  ['xiaohongshu','小红书','体验与口碑。实时读取需要本机登录，遇验证停止。'],
+  ['zhihu','知乎','长回答和行业讨论。公开索引为主，能打开时核对原文。'],
+  ['linuxdo','Linux.do','技术社区帖子。公开索引为主。'],
+  ['github','GitHub','开源仓库与项目。通过公开 API 查询。'],
+  ['hackernews','Hacker News','英语技术讨论。通过公开索引查询。'],
+  ['v2ex','V2EX','中文技术讨论和招聘帖。通过公开索引查询。'],
+  ['rss','本机 RSS','检索你提供的 RSS 2.0 文件。']
+];
+const strengths = [
+  ['quick','快速','每源先查一轮，小红书每轮最多读 1 篇。',0,1],
+  ['standard','标准','总计最多 8 轮，小红书每轮最多读 3 篇。',8,3],
+  ['deep','深入','总计最多 12 轮，小红书每轮最多读 5 篇。',12,5]
+];
+const preferences = [
+  ['primary','优先原文','尽量核对能打开的原帖、原公告或仓库。'],
+  ['recent','优先近期','优先近 12 个月，注明旧资料的适用范围。'],
+  ['firsthand','优先亲历','区分亲历、转述、提问和宣传。'],
+  ['crosscheck','核对分歧','优先补查独立来源，保留反例。']
+];
+const formats = [
+  ['markdown','Markdown','适合阅读与继续编辑。'],
+  ['html','HTML','适合浏览和查看来源。'],
+  ['json','结构化 JSON','适合追踪证据与后续处理。']
+];
+const $ = id => document.getElementById(id);
+const form = $('builder');
+const prompt = $('prompt');
+
+function renderOptions(id, name, options, defaults, type = 'checkbox') {
+  for (const [value, title, description] of options) {
+    const label = document.createElement('label');
+    label.className = 'card';
+    const input = document.createElement('input');
+    Object.assign(input, {type, name, value, checked: defaults.includes(value)});
+    const text = document.createElement('span');
+    const titleElement = document.createElement('strong');
+    titleElement.textContent = title;
+    const descriptionElement = document.createElement('small');
+    descriptionElement.id = `${name}-${value}-hint`;
+    descriptionElement.textContent = description;
+    titleElement.id = `${name}-${value}-title`;
+    input.setAttribute('aria-labelledby', titleElement.id);
+    input.setAttribute('aria-describedby', descriptionElement.id);
+    text.append(titleElement, descriptionElement);
+    label.append(input, text);
+    $(id).append(label);
+  }
+}
+renderOptions('sources','source',sources,[]);
+renderOptions('strengths','strength',strengths,['standard'],'radio');
+renderOptions('preferences','preference',preferences,['primary','crosscheck']);
+renderOptions('formats','format',formats,['markdown','html','json']);
+
+function selected(name, options) {
+  const values = new FormData(form).getAll(name);
+  return options.filter(([value]) => values.includes(value));
+}
+
+function refresh() {
+  const topic = $('topic').value.trim();
+  const focus = $('focus').value.trim();
+  const chosen = selected('source',sources);
+  const [[, level, , limit, reads]] = selected('strength',strengths);
+  const preference = selected('preference',preferences);
+  const output = selected('format',formats);
+  const usesRss = chosen.some(([value]) => value === 'rss');
+  const rss = $('rss-path').value.trim();
+  const usesXhs = chosen.some(([value]) => value === 'xiaohongshu');
+  $('rss-field').hidden = !usesRss;
+  $('rss-path').required = usesRss;
+  $('topic').setCustomValidity($('topic').value && !topic ? '请输入调查问题。' : '');
+  $('rss-path').setCustomValidity(usesRss && $('rss-path').value && !rss ? '请输入 RSS 文件路径。' : '');
+  const rounds = limit || chosen.length;
+  $('summary').textContent = `${chosen.length} 个信源 · ${level}${chosen.length ? ` · 最多 ${rounds} 轮` : ''}`;
+  if (chosen.length) $('source-error').hidden = true;
+  if (output.length) $('format-error').hidden = true;
+  const ready = Boolean(topic && chosen.length && output.length && (!usesRss || rss));
+  $('copy').disabled = $('download').disabled = !ready;
+  if (!ready) {
+    const missing = [];
+    if (!topic) missing.push('填写调查问题');
+    if (!chosen.length) missing.push('选择信源');
+    if (usesRss && !rss) missing.push('填写 RSS 文件路径');
+    if (!output.length) missing.push('选择交付格式');
+    prompt.value = '';
+    prompt.placeholder = `请${missing.join('、')}，然后在这里预览提示词。`;
+    return false;
+  }
+
+  const quote = text => text.split('\n').map(line => `> ${line}`).join('\n');
+  const sections = [
+    '$deep-web-research 请执行以下调查。',
+    `## 调查问题\n${quote(topic)}`,
+    focus && `## 比较维度与要求\n${quote(focus)}`,
+    `## 授权信源\n只检索以下信源。某个信源受限时记录原因，继续其他已选信源。\n${chosen.map(([id,name]) => `- ${name}（${id}）`).join('\n')}`,
+    usesRss && `使用以下本机 RSS 文件作为 rss 的输入路径。\n${quote(rss)}`,
+    `## 搜索强度\n${level}，总共最多 ${rounds} 个实际查询轮次。先给每个已选信源一次发现查询。${limit ? '剩余预算用来补查覆盖最弱的对象及可能改变结论的反证，证据充分可提前停止。' : '这一档只做各信源首轮查询，保留尚未验证的问题。'}${usesXhs ? ` 小红书实时采集每轮最多读 ${reads} 篇正文，只取首屏文字评论。` : ''}`,
+    preference.length && `## 搜索偏好\n${preference.map(([,title,description]) => `- ${title}。${description}`).join('\n')}`,
+    `## 交付\n请交付 ${output.map(([,title]) => title).join('、')}。报告保留来源链接，区分读过的原文、索引摘要与访问失败，标明未核实的判断。`
+  ];
+  prompt.value = sections.filter(Boolean).join('\n\n');
+  return true;
+}
+
+form.addEventListener('input', () => {
+  $('feedback').textContent = '';
+  refresh();
+});
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  if (refresh()) {
+    prompt.focus();
+    return;
+  }
+  if (!selected('source',sources).length) {
+    $('source-error').hidden = false;
+    $('sources').querySelector('input').focus();
+  } else if (!selected('format',formats).length) {
+    $('format-error').hidden = false;
+    $('formats').querySelector('input').focus();
+  }
+});
+$('copy').addEventListener('click', async () => {
+  let copied = false;
+  try {
+    const policy = document.permissionsPolicy || document.featurePolicy;
+    if (navigator.clipboard && (!policy || policy.allowsFeature('clipboard-write'))) {
+      await navigator.clipboard.writeText(prompt.value);
+      copied = true;
+    }
+  } catch {}
+  if (!copied) {
+    prompt.focus();
+    prompt.select();
+    try { copied = document.execCommand('copy'); } catch {}
+  }
+  $('feedback').textContent = copied
+    ? '已复制。粘贴到 Codex 会话并发送即可。'
+    : '已选中全文。按 Ctrl+C 或 ⌘C 复制。';
+});
+$('download').addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob([prompt.value+'\n'],{type:'text/markdown;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'deep-web-research-task.md';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  $('feedback').textContent = '已请求保存提示词文件。';
+});
+refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@@title@@ · Deep-Web-Research</title>
+<style>
+@@theme@@
+.report{max-width:1060px;overflow-wrap:anywhere}
+.report-meta{margin-top:16px;display:block}
+.caveat{background:var(--soft);border-radius:var(--radius-panel);padding:16px 20px;margin-bottom:32px;color:var(--muted)}
+.contents{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:20px}
+.contents a{padding:7px 14px;border-radius:var(--pill);background:var(--soft);font-size:14px;text-decoration:none}
+.contents a:hover{text-decoration:underline}
+.report-section{border-top:1px solid var(--line);margin-top:32px;padding-top:24px}
+.report-section p,.report-section ul{margin:8px 0 14px}
+.facts{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:14px 0}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:10px 12px;vertical-align:top}
+th{background:var(--soft)}
+.conclusions{display:grid;gap:12px}
+article{border:1px solid var(--line);border-radius:var(--radius-panel);padding:16px 20px}
+article h4{margin:14px 0 0}
+#filter{max-width:480px;margin:8px 0 14px}
+#results-count{display:block;margin-bottom:12px;color:var(--muted);font-size:14px}
+.evidence-entry{border-top:1px solid var(--line);padding:14px 0;scroll-margin:12px}
+.evidence-entry:target{background:var(--soft);box-shadow:inset 3px 0 var(--ink);padding-inline:12px}
+.evidence-entry a{font-size:14px}
+@media print{
+  .contents,label[for="filter"],#filter,#results-count{display:none}
+  .evidence-entry,article{break-inside:avoid}
+  .evidence-entry[hidden]{display:block!important}
+}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <span class="brand">Deep-Web-Research</span><span class="masthead-context">研究报告</span>
+  </div>
+</header>
+@@theme_config@@
+<script>@@theme_control@@</script>
+<main class="page report">
+  <div class="page-intro">
+    <h1>@@title@@</h1>
+    <small class="report-meta">@@info@@</small>
+    <nav class="contents" aria-label="报告目录">
+      <a href="#sampling">采样与范围</a><a href="#conclusions">核查结论</a><a href="#evidence">材料索引</a>
+    </nav>
+  </div>
+  <aside class="caveat">@@caveat@@</aside>
+  <section id="sampling" class="report-section facts">@@facts@@</section>
+  <section id="conclusions" class="report-section">
+    <h2>核查结论</h2>
+    <div class="conclusions">@@cards@@</div>
+  </section>
+  <section id="evidence" class="report-section">
+    <h2>材料索引</h2>
+    <label for="filter">筛选材料</label>
+    <input type="search" id="filter" placeholder="关键词、分类或证据编号">
+    <span id="results-count" role="status"></span>
+    @@entries@@
+  </section>
+</main>
+<script>
+const filter = document.getElementById('filter');
+const entries = Array.from(document.querySelectorAll('.evidence-entry'));
+const count = document.getElementById('results-count');
+
+function updateResults() {
+  const query = filter.value.trim().toLowerCase();
+  let visible = 0;
+  for (const entry of entries) {
+    entry.hidden = !entry.textContent.toLowerCase().includes(query);
+    if (!entry.hidden) visible++;
+  }
+  count.textContent = `${visible} / ${entries.length} 组材料`;
+}
+
+document.querySelector('.report').addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#E"]');
+  if (!link) return;
+  const entry = document.getElementById(link.hash.slice(1));
+  if (entry?.hidden) {
+    filter.value = '';
+    updateResults();
+  }
+});
+filter.addEventListener('input', updateResults);
+updateResults();
+</script>
+</body>
+</html>

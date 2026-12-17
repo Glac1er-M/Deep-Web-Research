@@ -1,0 +1,52 @@
+# Generated reports, indexes and local research data
+/reports/
+/exports/
+/artifacts/
+/logs/
+# Keep ad hoc research files out of the repository root.
+/*.json
+!/sources.json
+**/evidence.json
+**/report.md
+**/report.html
+!/report.html
+*.sqlite*
+*.db
+
+# Runtime credentials and local preferences
+theme-config.js
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.cookie*
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Build output, temporary files and local backups
+build/
+dist/
+*.egg-info/
+*.log
+*.tmp
+*.bak
+*.swp
+
+# Editor and operating-system metadata
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
