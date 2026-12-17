@@ -1,7 +1,6 @@
-"""Live read using the installed read-only xhs-research adapter."""
+"""Live read using the bundled read-only Xiaohongshu adapter."""
 from pathlib import Path
 import importlib.util
-import os
 import tempfile
 
 
@@ -10,10 +9,8 @@ class SearchError(Exception):
 
 
 def adapter():
-    base = Path(os.environ.get("CODEX_HOME", Path.home()/".codex"))
-    path = base/"skills/xhs-research/scripts/xhs.py"
-    if not path.is_file():
-        raise SearchError("xhs_skill_missing")
+    path = Path(__file__).with_name("xiaohongshu") / "reader.py"
+    # Each investigation gets its own module, SQLite cache and note-navigation state.
     spec = importlib.util.spec_from_file_location("deep_web_research_xhs", path)
     api = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(api)

@@ -22,7 +22,7 @@ python -X utf8 -B deep_web_research.py "离线演示" --sources rss --rss exampl
 
 报告会自动保存到 [`reports/`](reports/) 的新子目录。回到提示词页，点「调查结果」查看，也可以直接打开生成的 `report.html`。同一目录还会生成 `report.md` 和 `evidence.json`。
 
-要执行实际的多轮调查，在 Codex 中打开这个仓库，复制提示词页生成的任务并发送。仓库通过 `.agents/skills/` 提供 `$deep-web-research`，可在项目会话中直接调用。实时小红书需要额外配置本机 `xhs-research` 和已登录的浏览器。详见 [SKILL.md](SKILL.md) 与下方的检索方式。
+要执行实际的多轮调查，在 Codex 中打开这个仓库，复制提示词页生成的任务并发送。仓库通过 `.agents/skills/` 提供 `$deep-web-research`，可在项目会话中直接调用。小红书读取器已内置，Windows 上首次使用时按[小红书接入](docs/xiaohongshu.md)准备本机读取器并登录。
 
 ## 参考项目
 
@@ -84,7 +84,7 @@ python -B deep_web_research.py "研究主题" --sources github hackernews --limi
 python -B deep_web_research.py "离线演示" --sources rss --rss examples/demo-feed.xml
 ```
 
-- 离线 xiaohongshu 只读现有 JobFinderXHS 数据库，关键词需与此前查询完全相同。如需更新长期缓存，可另外用 xhs-research 读取目标笔记。只索引已读正文及本地关联评论，评论可能来自多次读取。
+- 离线 xiaohongshu 只读现有 JobFinderXHS 数据库，关键词需与此前查询完全相同。可通过[内置小红书入口](docs/xiaohongshu.md)读取指定笔记并更新长期缓存。报告只索引已读正文及本地关联评论，评论可能来自多次读取。
 - rss 读取本机 UTF-8 RSS 2.0 文件，最大 4 MB。其他三个在线入口分别将关键词发送到 GitHub 仓库搜索、Algolia 的 Hacker News 索引、Sov2ex。只选择需要的入口。每源取 1 至 20 条，公共索引和 RSS 逐词匹配标题与摘要，限制可能造成漏检。错误与空结果分开记录。
 - evidence.json 保存材料组与出处，report.md 和 report.html 用同一组编号。较长且仅空白差异的相同正文合并展示，仍保留所有出处。近似匹配只提示复核，无法自动确认转发关系、独立人数或真伪。
 - 主题默认输出候选材料。需归纳时，按 evidence.json 中 origins 的 source、id 及原文摘录整理结论，用 `--review <结论文件>` 指定后再次运行。脚本检查引文存在性，不验证推论。联网结果发生变化时可能需要重新核对。标签为简单规则，不能当作可信度分数。

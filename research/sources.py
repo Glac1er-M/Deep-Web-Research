@@ -75,7 +75,12 @@ def local_rss(path):
 
 
 def xhs(topic, limit):
-    path=Path(os.environ['LOCALAPPDATA'])/'JobFinderXHS/reviews.sqlite3'
+    local_appdata = os.environ.get('LOCALAPPDATA')
+    if not local_appdata:
+        raise SearchError('xhs_cache_missing')
+    path = Path(local_appdata) / 'JobFinderXHS/reviews.sqlite3'
+    if not path.is_file():
+        raise SearchError('xhs_cache_missing')
     db=sqlite3.connect(path.as_uri()+'?mode=ro',uri=True)
     try:
         for nid,title,body,stamp,more in db.execute(
@@ -135,7 +140,10 @@ def collect(topic,selected,limit=10,online=False,rss=None,index_path=None,xhs_de
             stats['status']='ok' if batch else 'empty'
         except Exception as e:
             reason=type(e).__name__
-            if isinstance(e,SearchError) or str(e) in {'login_required','verification_required','reader_timeout','page_unavailable','no_search_data','reader_failed'}:
+            if isinstance(e,SearchError) or str(e) in {
+                'login_required','verification_required','reader_timeout','page_unavailable',
+                'no_search_data','reader_failed','xhs_windows_required','xhs_setup_required','xhs_profile_busy'
+            }:
                 reason=str(e)
             stats.update(status='partial' if batch else 'error',reason=reason,http=getattr(e,'code',None))
         records.extend(batch)

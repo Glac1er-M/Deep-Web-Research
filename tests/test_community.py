@@ -1,13 +1,49 @@
 import json
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 from research.sources import collect
 from research.cli import audit,review
+from research.live_xhs import adapter
 
 
 class CommunityTests(unittest.TestCase):
+    def test_bundled_reader_uses_no_installed_skill_or_persistent_cache(self):
+        note_id = 'a' * 24
+        feed = {
+            'id': note_id, 'noteCard': {'displayTitle': '测试主题'},
+            'xsecToken': 'test-navigation-context'
+        }
+        detail = {
+            'note': {'noteId': note_id, 'title': '测试主题', 'desc': '正文'},
+            'comments': {'list': [{'id': '1', 'content': '评论'}], 'hasMore': True}
+        }
+        with TemporaryDirectory() as home, patch.dict(os.environ, {'CODEX_HOME': home, 'LOCALAPPDATA': home}):
+            reader = adapter()
+            self.assertEqual(Path(reader.__file__).parent.name, 'xiaohongshu')
+            with patch('research.live_xhs.adapter', return_value=reader), patch.object(
+                reader, 'worker', side_effect=[{'logged_in': True}, {'feeds': [feed]}, detail]
+            ) as worker:
+                rows, coverage = collect('测试主题', ['xiaohongshu'], online=True, xhs_details=1)
+            self.assertEqual([call.args[0] for call in worker.call_args_list], ['status', 'search', 'detail'])
+            self.assertEqual([row['type'] for row in rows], ['实时正文', '评论'])
+            self.assertEqual(coverage['xiaohongshu']['opened'], 1)
+            self.assertNotIn(feed['xsecToken'], json.dumps(rows))
+            self.assertFalse(reader.DB.exists())
+            self.assertFalse(reader.HOME.exists())
+
+    def test_bundled_reader_stops_at_verification(self):
+        reader = adapter()
+        with patch('research.live_xhs.adapter', return_value=reader), patch.object(
+            reader, 'worker', side_effect=[{'logged_in': True}, RuntimeError('verification_required')]
+        ) as worker:
+            rows, coverage = collect('测试主题', ['xiaohongshu'], online=True, xhs_details=1)
+        self.assertEqual(rows, [])
+        self.assertEqual(coverage['xiaohongshu']['reason'], 'verification_required')
+        self.assertEqual(worker.call_count, 2)
+
     def test_offline(self):
         with patch('research.sources.get') as get, patch('research.live_xhs.adapter') as api:
             for name in ['linuxdo','zhihu']:
