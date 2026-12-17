@@ -1,5 +1,5 @@
 """All network access is confined to explicitly selected, fixed search endpoints."""
-from .community import SITES, community, load_index
+from .community import SEARCH_FAILURES, SITES, community, load_index
 from .live_xhs import live, SearchError
 from datetime import datetime, timezone
 import json
@@ -108,7 +108,7 @@ def collect(topic,selected,limit=10,online=False,rss=None,index_path=None,xhs_de
             raise ValueError('未知或未接入的信源：'+n)
         if (n in ONLINE or (n in SITES and not index_path)) and not online:
             raise ValueError('联网检索需明确指定 --online')
-    index=load_index(index_path,topic,selected) if index_path else None
+    index,attempts=load_index(index_path,topic,selected,include_attempts=True) if index_path else (None,{})
     records,log=[],{}
     for n in selected:
         batch=[]
@@ -117,6 +117,12 @@ def collect(topic,selected,limit=10,online=False,rss=None,index_path=None,xhs_de
         try:
             if n in SITES:
                 stats['mode']='公开索引导入' if index is not None else '站内搜索'
+                if n in attempts:
+                    stats['search_attempts'] = attempts[n]
+                    latest = attempts[n][-1]
+                    stats['backend'] = latest['backend']
+                    if latest['status'] in SEARCH_FAILURES:
+                        raise SearchError(latest['status'])
                 rows=community(get,n,topic,limit,index)
             elif n=='xiaohongshu':
                 stats['mode']='实时' if online else '历史缓存'

@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 import json
 
 from .cli import audit, new_report_folder, normalize, render, review, quote_hits, sample_stats
-from .community import SITES
+from .community import SITES, post_url
 from .relevance import Scope, folded, terms
 from .sources import CATALOG, safe_url
 import re
@@ -18,6 +18,7 @@ DISCUSSION = {'评论', '回复'}
 SUMMARIES = {'公开索引', '站内摘要', '索引'}
 STATUS = {'ok', 'empty', 'error', 'partial'}
 WEIGHT = {'实时标题': 0, '仅标题': 0, '公开索引': 1, '站内摘要': 1, '索引': 1}
+NO_QUERY = {'tool_unavailable', 'dependency_missing', 'browser_missing', 'launch_failed', 'profile_busy'}
 
 
 def read_doc(path):
@@ -49,7 +50,7 @@ def scope_url(source, url):
         return parsed.netloc=='www.xiaohongshu.com' and re.fullmatch(
             r'/explore/[0-9a-f]{24}', parsed.path) is not None
     if source in SITES:
-        return re.fullmatch(SITES[source],parsed.netloc+parsed.path) is not None
+        return post_url(source, url) is not None
     return True
 
 
@@ -87,6 +88,7 @@ def merge(plan, root):
     items,seen,blocked = {},set(),set()
     source_runs = defaultdict(list)
     history, stall, included = [],0,{}
+    used = 0
     for index,batch in enumerate(batches,1):
         if set(batch)-{'source','query','stage','file','unavailable'}:
             raise ValueError('轮次包含未知字段')
@@ -110,6 +112,11 @@ def merge(plan, root):
         coverage = doc['coverage'][source]
         if coverage['status'] not in STATUS:
             raise ValueError(f'{label} 的检索状态无效')
+        attempts = coverage.get('search_attempts', ())
+        queried = sum(a['backend'] != 'manual' and a['status'] not in NO_QUERY for a in attempts)
+        used += max(1, queried)
+        if used > budget:
+            raise ValueError('检索轮次超出本次预算')
         rows = list(origins(doc))
         if len(rows)>10_000:
             raise ValueError(f'{label} 的材料数超过上限')
@@ -146,7 +153,10 @@ def merge(plan, root):
             stall = 0 if added else stall+1
         else:
             stall = 0
-        if coverage.get('reason') in {'login_required','verification_required'}:
+        if coverage.get('reason') in {'login_required','verification_required'} or any(
+            a['backend'] == 'playwright' and a['status'] in {'login_required', 'verification_required', 'permission_denied'}
+            for a in attempts
+        ):
             blocked.add(source)
         source_runs[source].append(coverage)
         history.append(dict(round=label,source=source,query=query,stage=stage,time=doc.get('time'),
@@ -175,7 +185,7 @@ def merge(plan, root):
                                                sum(matrix[name].values())))
     uncovered = [name for name in priority if any(
         not count and source not in blocked for source,count in matrix[name].items())]
-    if len(history)>=budget:
+    if used>=budget:
         decision = '预算用完'
     elif blocked==set(selected):
         decision = '所有所选信源已暂停'
@@ -192,7 +202,7 @@ def merge(plan, root):
     counterexamples = quote_hits(groups,plan.get('counterexamples',[]))
     return dict(scope_kind='deep-web-research-rounds',topic=topic,time=datetime.now(timezone.utc).isoformat(timespec='seconds'),
                 coverage=coverage,evidence=groups,claims=[],history=history,matrix=matrix,samples=stats,counterexamples=counterexamples,
-                next=dict(decision=decision,remaining=budget-len(history),stalled=stall,
+                next=dict(decision=decision,remaining=budget-used,stalled=stall,
                           missing_sources=missing_sources,blocked=sorted(blocked),priority=uncovered))
 
 

@@ -172,6 +172,14 @@ def render(report,folder):
             facts_html.append('<h3>名称出现情况</h3><p>'+escape(note)+'</p>')
             table(['名称',*report['coverage']],[[name,*(counts.get(source,0)
                   for source in report['coverage'])] for name,counts in report['matrix'].items()])
+    search_runs = ((r['round'], r['source'], r['coverage']) for r in report['history']) if 'history' in report else (
+        ('—', source, coverage) for source, coverage in report['coverage'].items())
+    attempts = [(round_id, source, a['backend'], a['query'], a['status'])
+                for round_id, source, coverage in search_runs for a in coverage.get('search_attempts', ())]
+    if attempts:
+        facts.extend(['', '### 搜索后端记录', ''])
+        facts_html.append('<h3>搜索后端记录</h3>')
+        table(['轮次', '来源', '后端', '实际查询', '状态'], attempts)
     if report.get('counterexamples'):
         facts+=['','### 反证待核对','']
         facts_html.append('<h3>反证待核对</h3>')

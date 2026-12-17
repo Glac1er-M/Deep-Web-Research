@@ -43,7 +43,7 @@ legend + p{margin:0 0 10px}
 <main class="page">
 <div class="page-intro">
   <h1>创建检索任务</h1>
-  <p>选定信源、搜索强度和证据偏好，生成可以发给 Codex 的研究任务。</p>
+  <p>选定信源、搜索强度和证据偏好，生成可以交给 Agent 的研究任务。</p>
 </div>
 <div class="layout">
   <form id="builder">
@@ -57,6 +57,12 @@ legend + p{margin:0 0 10px}
       <p id="source-hint" class="help">请选择至少一个。只搜索你勾选的信源。</p>
       <div id="sources" class="cards"></div>
       <p id="source-error" class="error" hidden>请选择至少一个信源。</p>
+      <div id="community-field" class="field" hidden>
+        <label class="card">
+          <input type="checkbox" id="allow-browser" aria-describedby="community-hint">
+          <span><strong>允许浏览器回退</strong><small id="community-hint">知乎和 Linux.do 优先用 Agent 自带的网页搜索。受限时可用另行安装的 Playwright 打开独立 Chromium。遇到 Google 人机验证时，Agent 会提醒你在专用窗口内手动处理。也可提供人工索引。此页面仅生成任务。</small></span>
+        </label>
+      </div>
       <div id="rss-field" class="field" hidden>
         <label class="field-label" for="rss-path">本机 RSS 文件路径</label>
         <input type="text" id="rss-path" maxlength="1000" placeholder="D:\feeds\local.xml" aria-describedby="rss-hint">
@@ -85,8 +91,8 @@ legend + p{margin:0 0 10px}
     <button type="submit">查看提示词</button>
   </form>
   <section class="preview" aria-labelledby="preview-title">
-    <h2 id="preview-title">给 Codex 的任务</h2>
-    <p id="handoff-hint" class="muted">在 Codex 中打开本项目，将任务复制过去并发送。表单内容会实时更新到这里。</p>
+    <h2 id="preview-title">给 Agent 的任务</h2>
+    <p id="handoff-hint" class="muted">在 Agent 中打开本项目，将任务复制过去并发送。表单内容会实时更新到这里。</p>
     <p id="summary" class="summary"></p>
     <textarea id="prompt" rows="15" readonly aria-labelledby="preview-title" aria-describedby="handoff-hint"></textarea>
     <div class="actions">
@@ -167,6 +173,8 @@ function refresh() {
   const usesRss = chosen.some(([value]) => value === 'rss');
   const rss = $('rss-path').value.trim();
   const usesXhs = chosen.some(([value]) => value === 'xiaohongshu');
+  const usesCommunity = chosen.some(([value]) => value === 'zhihu' || value === 'linuxdo');
+  $('community-field').hidden = !usesCommunity;
   $('rss-field').hidden = !usesRss;
   $('rss-path').required = usesRss;
   $('topic').setCustomValidity($('topic').value && !topic ? '请输入调查问题。' : '');
@@ -195,6 +203,7 @@ function refresh() {
     focus && `## 比较维度与要求\n${quote(focus)}`,
     `## 授权信源\n只检索以下信源。某个信源受限时记录原因，继续其他已选信源。\n${chosen.map(([id,name]) => `- ${name}（${id}）`).join('\n')}`,
     usesRss && `使用以下本机 RSS 文件作为 rss 的输入路径。\n${quote(rss)}`,
+    usesCommunity && `## 社区搜索\n知乎和 Linux.do 优先使用当前会话实际提供的站点限定网页搜索。${$('allow-browser').checked ? '原生搜索受限或缺少覆盖时，我授权你按技能说明用 Playwright 打开独立 Chromium。' : '原生搜索受限时，启动 Playwright 独立 Chromium 前请先取得我的明确授权。'}遇到 Google 人机验证时立即提醒我，并等我在专用窗口里手动完成。两种路径都不可用时可请我提供人工索引。索引摘要仅作线索。`,
     `## 搜索强度\n${level}，总共最多 ${rounds} 个实际查询轮次。先给每个已选信源一次发现查询。${limit ? '剩余预算用来补查覆盖最弱的对象及可能改变结论的反证，证据充分可提前停止。' : '这一档只做各信源首轮查询，保留尚未验证的问题。'}${usesXhs ? ` 小红书实时采集每轮最多读 ${reads} 篇正文，只取首屏文字评论。` : ''}`,
     preference.length && `## 搜索偏好\n${preference.map(([,title,description]) => `- ${title}。${description}`).join('\n')}`,
     `## 交付\n请交付 ${output.map(([,title]) => title).join('、')}，将本次调查存到项目的 reports/ 下的新目录。报告保留来源链接，区分读过的原文、索引摘要与访问失败，标明未核实的判断。`
@@ -236,7 +245,7 @@ $('copy').addEventListener('click', async () => {
     try { copied = document.execCommand('copy'); } catch {}
   }
   $('feedback').textContent = copied
-    ? '已复制。粘贴到 Codex 会话并发送即可。'
+    ? '已复制。粘贴到 Agent 会话并发送即可。'
     : '已选中全文。按 Ctrl+C 或 ⌘C 复制。';
 });
 $('download').addEventListener('click', () => {
