@@ -2,6 +2,28 @@
 
 Deep-Web-Research 是一个由 Codex 驱动的本机调查工具。用户选择信源、搜索强度和关注维度，Codex 规划查询与交叉验证，Python 汇总材料并输出 Markdown、HTML 和结构化证据。
 
+## 快速开始
+
+需要 Git 和 Python 3.12 或更高版本。网页、离线演示和报告生成使用 Python 标准库。
+
+```sh
+git clone https://github.com/Glac1er-M/Deep-Web-Research.git
+cd Deep-Web-Research
+python -B theme_server.py --open
+```
+
+如果系统的 Python 命令是 `python3` 或 `py -3`，用它替换下面命令中的 `python`。本机服务启动后会尝试打开提示词页，也可以直接访问 `http://127.0.0.1:38479/`。
+
+在另一个终端的仓库根目录运行下面的离线演示。它使用仓库自带的合成 RSS，不需要账号、API 密钥或网络连接。
+
+```sh
+python -X utf8 -B deep_web_research.py "离线演示" --sources rss --rss examples/demo-feed.xml
+```
+
+报告会自动保存到 [`reports/`](reports/) 的新子目录。回到提示词页，点「调查结果」查看，也可以直接打开生成的 `report.html`。同一目录还会生成 `report.md` 和 `evidence.json`。
+
+要执行实际的多轮调查，在 Codex 中打开这个仓库，复制提示词页生成的任务并发送。仓库通过 `.agents/skills/` 提供 `$deep-web-research`，可在项目会话中直接调用。实时小红书需要额外配置本机 `xhs-research` 和已登录的浏览器。详见 [SKILL.md](SKILL.md) 与下方的检索方式。
+
 ## 参考项目
 
 - 参考 Reach-MCP 的多平台信源目录与适配器设计，用于梳理各平台的读取路径、依赖和接入成本。[Reach-MCP 源码（调研版本）](https://github.com/xyonium/reach-mcp/tree/bb919145b3b07eb69d383c3f7926c017bddcee21)
@@ -9,7 +31,7 @@ Deep-Web-Research 是一个由 Codex 驱动的本机调查工具。用户选择�
 
 ## 图形化检索入口
 
-用浏览器打开本机提示词页。填写问题，勾选信源，选择搜索强度、偏好与格式，然后把提示词复制到装有 `$deep-web-research` 的 Codex 会话发送。也可以下载提示词 Markdown。
+在提示词页填写问题，勾选信源，选择搜索强度、偏好与格式。可复制任务到 Codex，也可以下载提示词 Markdown。
 
 快速档给每个信源一次发现查询。标准与深入档分别为 8 和 12 个总查询轮次，包含首轮发现，后续可按证据缺口分配。选用本机 RSS 时需要填写 XML 文件路径。
 
@@ -27,7 +49,7 @@ Deep-Web-Research 是一个由 Codex 驱动的本机调查工具。用户选择�
 
 - `deep_web_research.py --scope` 支持 `require`（每组至少命中一个）、`exclude`（命中任一个就排除）与 `prefer`（只调整小红书精读顺序）。选帖仍会漏掉标题没有关键信息的相关帖。
 - 小红书补查可指定 `--prior <合并报告>/evidence.json`，跳过本次调查已经打开的笔记。原有单轮命令仍可用。
-- `rounds.py <清单.json>` 检查预算、轮次覆盖、新增材料和候选缺口，可加 `--out <全新目录>` 生成合并报告。连续两轮成功搜索没有新增正文或摘要、预算用完、信源受阻等信息用于判断是否继续。不能把候选提及次数当成排名。清单格式见 [技能](SKILL.md)。
+- `rounds.py <清单.json>` 检查预算、轮次覆盖、新增材料和候选缺口。加 `--save` 自动保存合并报告，也可以用 `--out <全新目录>` 指定位置。连续两轮成功搜索没有新增正文或摘要、预算用完、信源受阻等信息用于判断是否继续。不能把候选提及次数当成排名。清单格式见 [技能](SKILL.md)。
 - 自动可信度评分、作者身份验证和无人值守的 Codex 网页搜索仍未实现。
 
 ## 开发者入口
@@ -38,13 +60,13 @@ Deep-Web-Research 是一个由 Codex 驱动的本机调查工具。用户选择�
 | [`web/`](web/) | 提示词网页、HTML 报告模板、共享主题样式和本机服务 |
 | [`tests/`](tests/) | 自动化测试与模拟数据 |
 | [`docs/`](docs/) | 设计文档 |
+| [`examples/`](examples/) | 离线演示数据 |
+| [`reports/`](reports/) | 本机调查输入与输出，生成文件由 Git 忽略 |
 | [`SKILL.md`](SKILL.md) | Codex 调查技能入口 |
 
 从仓库根目录运行 `deep_web_research.py`、`rounds.py` 或 `theme_server.py`。
 
-`reports/` 为本机调查输出目录，已加入 `.gitignore`。将调查输入、证据和生成的报告统一保存在这个目录下。测试使用临时目录和模拟数据，可直接运行 `python -X utf8 -B -m unittest -v`。
-
-本机已安装技能 $deep-web-research，入口见 SKILL.md。在 Codex 中可输入「$deep-web-research 用 Linux.do、知乎、小红书调查某类工具的使用体验，选读两篇小红书笔记并生成报告」。Python 3.12 标准库，实时小红书另需本机 xhs-research 和已登录的独立 Chrome。33 个候选源中 7 个有读取路径。排除 X / Twitter。默认离线。
+测试使用临时目录和模拟数据，可直接运行 `python -X utf8 -B -m unittest -v`。检索默认离线，联网读取需要显式启用 `--online`。
 
 ## P0 检索方式
 
@@ -54,14 +76,12 @@ Deep-Web-Research 是一个由 Codex 驱动的本机调查工具。用户选择�
 
 ## 运行
 
-从 PowerShell 切换到本目录，每次选一个新的输出目录。
-
-运行测试和提示词页只需要 Python。调查入口见 [SKILL.md](SKILL.md)。首次检索某个主题时先准备索引或使用在线读取，并将新的输出写到 `reports/` 下的新目录。
+从仓库根目录运行。首次检索某个主题时先准备索引或选用支持的在线入口。单轮调查默认保存到 `reports/` 下的独立子目录，也可用 `--out` 指定新目录。
 
 ```powershell
 python -B -m unittest -v
-python -B deep_web_research.py "研究主题" --sources github hackernews --limit 3 --online --out reports/example
-python -B deep_web_research.py 技术 --sources rss --rss "D:\feeds\local.xml" --out reports/rss
+python -B deep_web_research.py "研究主题" --sources github hackernews --limit 3 --online
+python -B deep_web_research.py "离线演示" --sources rss --rss examples/demo-feed.xml
 ```
 
 - 离线 xiaohongshu 只读现有 JobFinderXHS 数据库，关键词需与此前查询完全相同。如需更新长期缓存，可另外用 xhs-research 读取目标笔记。只索引已读正文及本地关联评论，评论可能来自多次读取。

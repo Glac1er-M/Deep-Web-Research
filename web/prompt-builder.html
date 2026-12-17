@@ -35,6 +35,7 @@ legend + p{margin:0 0 10px}
 <header class="masthead">
   <div class="masthead-inner">
     <span class="brand">Deep-Web-Research</span>
+    <a href="../reports/">调查结果</a>
   </div>
 </header>
 <script src="../theme-config.js"></script>
@@ -85,7 +86,7 @@ legend + p{margin:0 0 10px}
   </form>
   <section class="preview" aria-labelledby="preview-title">
     <h2 id="preview-title">给 Codex 的任务</h2>
-    <p id="handoff-hint" class="muted">复制后粘贴到已安装 deep-web-research 的 Codex 会话，再发送。表单内容会实时更新到这里。</p>
+    <p id="handoff-hint" class="muted">在 Codex 中打开本项目，将任务复制过去并发送。表单内容会实时更新到这里。</p>
     <p id="summary" class="summary"></p>
     <textarea id="prompt" rows="15" readonly aria-labelledby="preview-title" aria-describedby="handoff-hint"></textarea>
     <div class="actions">
@@ -196,7 +197,7 @@ function refresh() {
     usesRss && `使用以下本机 RSS 文件作为 rss 的输入路径。\n${quote(rss)}`,
     `## 搜索强度\n${level}，总共最多 ${rounds} 个实际查询轮次。先给每个已选信源一次发现查询。${limit ? '剩余预算用来补查覆盖最弱的对象及可能改变结论的反证，证据充分可提前停止。' : '这一档只做各信源首轮查询，保留尚未验证的问题。'}${usesXhs ? ` 小红书实时采集每轮最多读 ${reads} 篇正文，只取首屏文字评论。` : ''}`,
     preference.length && `## 搜索偏好\n${preference.map(([,title,description]) => `- ${title}。${description}`).join('\n')}`,
-    `## 交付\n请交付 ${output.map(([,title]) => title).join('、')}。报告保留来源链接，区分读过的原文、索引摘要与访问失败，标明未核实的判断。`
+    `## 交付\n请交付 ${output.map(([,title]) => title).join('、')}，将本次调查存到项目的 reports/ 下的新目录。报告保留来源链接，区分读过的原文、索引摘要与访问失败，标明未核实的判断。`
   ];
   prompt.value = sections.filter(Boolean).join('\n\n');
   return true;

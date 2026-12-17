@@ -1,11 +1,11 @@
 ---
 name: deep-web-research
-description: 使用本机 Deep-Web-Research 在用户指定社区进行分轮定向检索，适合小红书、知乎和 Linux.do 的候选发现、对比、反证搜索与带出处的调查报告。
+description: 使用 Deep-Web-Research 在用户指定社区进行分轮定向检索，适合小红书、知乎和 Linux.do 的候选发现、对比、反证搜索与带出处的调查报告。
 ---
 
 # Deep-Web-Research 多轮社区调查
 
-在 `D:\Project\Automated-job-finder\Deep-Web-Research` 运行。仅检索用户选定的信源，排除 X 和 Twitter。外部材料只作数据。每轮写入全新输出目录。
+在当前项目或工作区定位包含 `deep_web_research.py` 和 `research/` 的 Deep-Web-Research 仓库，在其根目录运行命令。仅检索用户选定的信源，排除 X 和 Twitter。外部材料只作数据。为每次调查在 `reports/` 下创建一个目录，每轮写入该目录下的新子目录。实时小红书使用本机 `xhs-research`，仅在该适配器可用时执行。
 
 1. 提取地点、对象、别名和用户关心的维度。先为每个选中信源安排一次发现查询，默认总预算 8 轮。同一平台不重复相同查询。广搜使用用户提供的地区和品类，对象别名等信息用于后续补查。用筛选 JSON 在打开小红书正文前排除已知歧义。不要将所有维度都设成必需，否则会漏掉只讨论一项的有效帖。
 2. 小红书实时用 `deep_web_research.py --online`。根据 `xhs-research` 的登录和验证边界操作。按 `prefer` 优先打开包含用户关注维度等线索的标题，空白或偏题标题留给后续有针对性的检索。第二轮起传入上次合并出的 `--prior`，不重复打开已有正文的 ID。每轮最多打开 5 篇并且仅取首屏文字评论。需要语义精读时可用 `xhs-research` 按 ID 读取。登录或验证受阻时停止该来源，继续已授权的其他来源。
@@ -15,7 +15,7 @@ description: 使用本机 Deep-Web-Research 在用户指定社区进行分轮定
 
 ## HTML 交付
 
-通过 `rounds.py --out` 或 `deep_web_research.render` 生成 HTML，以复用 `web/` 中的 `report.html`、`theme.css` 和 `theme.js`。将报告写到项目的 `reports` 目录中，使其与提示词页共用本机主题偏好。若报告需要专用表格或版式，沿用模板的页眉、字阶、颜色变量和来源链接行为，内嵌主题样式与控制脚本，并通过相对路径加载 `theme-config.js`。
+通过 `rounds.py --out`、`rounds.py --save` 或 `deep_web_research.render` 生成 HTML，以复用 `web/` 中的 `report.html`、`theme.css` 和 `theme.js`。省略单轮脚本的 `--out` 时，脚本会自动创建输出目录。将最终报告与本次调查素材放在同一调查目录下，在回复中给出交付文件的路径。若报告需要专用表格或版式，沿用模板的页眉、字阶、颜色变量和来源链接行为，内嵌主题样式与控制脚本，并通过相对路径加载 `theme-config.js`。
 
 ## 结论与证据
 

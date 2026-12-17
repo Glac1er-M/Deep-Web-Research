@@ -7,6 +7,7 @@ import json
 from os.path import relpath
 from pathlib import Path
 import re
+from tempfile import mkdtemp
 import unicodedata
 from urllib.parse import quote
 from .sources import CATALOG, collect, safe_url
@@ -15,6 +16,15 @@ from .relevance import Scope, folded
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / 'web'
+
+
+def new_report_folder(topic):
+    reports = ROOT / 'reports'
+    reports.mkdir(exist_ok=True)
+    stamp = datetime.now().strftime('%Y%m%d-%H%M%S')
+    name = re.sub(r'[^\w-]+', '-', topic)[:32].strip('-_') or 'research'
+    return Path(mkdtemp(prefix=f'{stamp}-{name}-', dir=reports))
+
 
 def normalize(text):
     return re.sub(r'\s+', ' ',unicodedata.normalize('NFC',text)).strip()
@@ -267,9 +277,9 @@ def main():
     parser.add_argument('--scope',type=Path,help='检索结果筛选规则 JSON')
     parser.add_argument('--prior',type=Path,help='本次调查已合并的 evidence.json，跳过已打开的小红书笔记')
     parser.add_argument('--review',type=Path)
-    parser.add_argument('--out',type=Path,required=True)
+    parser.add_argument('--out',type=Path,help='输出目录，默认在 reports 下自动创建')
     args=parser.parse_args()
-    if args.out.exists() and any(args.out.iterdir()):
+    if args.out is not None and args.out.exists() and (not args.out.is_dir() or any(args.out.iterdir())):
         parser.error('请选择新的或空的输出目录，避免覆盖历史报告')
     try:
         scope=Scope.load(args.scope) if args.scope else None
@@ -289,8 +299,12 @@ def main():
         parser.error(str(exc))
     report=dict(topic=args.topic,time=datetime.now(timezone.utc).isoformat(timespec='seconds'),
                 coverage=coverage,claims=claims,evidence=groups)
-    render(report,args.out)
-    print(coverage,args.out)
+    try:
+        folder=args.out if args.out is not None else new_report_folder(args.topic)
+        render(report,folder)
+    except OSError as exc:
+        parser.error(str(exc))
+    print(coverage,folder)
     if any(v['status'] in ('error','partial') for v in coverage.values()):
         raise SystemExit(1)
 

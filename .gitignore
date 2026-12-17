@@ -1,5 +1,6 @@
 # Generated reports, indexes and local research data
-/reports/
+/reports/*
+!/reports/README.md
 /exports/
 /artifacts/
 /logs/

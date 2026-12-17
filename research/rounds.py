@@ -3,10 +3,11 @@ import argparse
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
+import sys
 from urllib.parse import urlsplit
 import json
 
-from .cli import audit, normalize, render, review, quote_hits, sample_stats
+from .cli import audit, new_report_folder, normalize, render, review, quote_hits, sample_stats
 from .community import SITES
 from .relevance import Scope, folded, terms
 from .sources import CATALOG, safe_url
@@ -198,7 +199,9 @@ def merge(plan, root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('manifest',type=Path)
-    parser.add_argument('--out',type=Path)
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument('--out',type=Path)
+    output.add_argument('--save',action='store_true',help='在 reports 下自动创建输出目录')
     parser.add_argument('--review',type=Path)
     parser.add_argument('--assessment',type=Path,help='逐条结论与支持、反证、范围和缺口的 JSON')
     args = parser.parse_args()
@@ -209,14 +212,17 @@ def main():
         if args.assessment:
             from .assessment import assess
             result['assessments'] = assess(result['evidence'],read_doc(args.assessment)['statements'])
-        if args.out:
-            if args.out.exists():
-                raise ValueError('请选择全新的输出目录')
-            render(result,args.out)
+        if args.out and args.out.exists():
+            raise ValueError('请选择全新的输出目录')
+        folder = new_report_folder(result['topic']) if args.save else args.out
+        if folder is not None:
+            render(result,folder)
     except (OSError,TypeError,ValueError,KeyError) as exc:
         parser.error(str(exc))
     print(json.dumps({key:result[key] for key in ('coverage','history','matrix','next')},
                      ensure_ascii=False,indent=2))
+    if args.save:
+        print(folder,file=sys.stderr)
 
 
 if __name__=='__main__':

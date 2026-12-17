@@ -3,7 +3,7 @@ from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from research.sources import CATALOG,collect,safe_url
-from research.cli import audit,review,render
+from research.cli import audit,new_report_folder,review,render
 
 
 def entry(text,source='github',key='1'):
@@ -11,6 +11,18 @@ def entry(text,source='github',key='1'):
 
 
 class Tests(unittest.TestCase):
+    def test_default_report_directories_are_unique_and_local(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            with patch('research.cli.ROOT', root):
+                first = new_report_folder('示例/对象')
+                second = new_report_folder('示例/对象')
+            self.assertEqual(first.parent, root / 'reports')
+            self.assertEqual(second.parent, first.parent)
+            self.assertTrue(first.is_dir() and second.is_dir())
+            self.assertNotEqual(first, second)
+            self.assertIn('示例-对象', first.name)
+
     def test_selection(self):
         self.assertEqual(len(CATALOG),33)
         with patch('research.sources.get') as get,patch('research.sources.xhs') as cache:

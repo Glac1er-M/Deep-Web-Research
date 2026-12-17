@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Deep-Web-Research 离线演示</title>
+    <link>https://example.org/</link>
+    <description>合成数据，用于体验本地检索和报告生成。</description>
+    <item>
+      <title>离线演示：选项甲</title>
+      <link>https://example.org/option-a</link>
+      <description>演示选项甲支持导出文本和自定义模板。</description>
+    </item>
+    <item>
+      <title>离线演示：选项乙</title>
+      <link>https://example.org/option-b</link>
+      <description>演示选项乙支持分类和本地备份。</description>
+    </item>
+  </channel>
+</rss>
